@@ -1,291 +1,114 @@
-﻿import streamlit as st
-import rasterio
-import numpy as np
-import pandas as pd
-import matplotlib.pyplot as plt
-
 from pathlib import Path
 from io import BytesIO
-from reportlab.platypus import (
-    SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle
-)
+import json
+
+import pandas as pd
+import streamlit as st
 from reportlab.lib import colors
-from reportlab.lib.styles import getSampleStyleSheet
 from reportlab.lib.pagesizes import A4
+from reportlab.lib.styles import getSampleStyleSheet
+from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle
 
-ROOT = Path(__file__).parent
+ROOT = Path(__file__).resolve().parent
 OUT = ROOT / "outputs"
-RAW = ROOT / "data" / "raw"
 
-st.set_page_config(
-    page_title="MUDVOL-AI",
-    page_icon="🌋",
-    layout="wide"
-)
-
+st.set_page_config(page_title="MUDVOL-AI v2.0", page_icon="🌋", layout="wide")
 st.title("MUDVOL-AI")
-st.subheader("Satellite-Based Mud Volcano Change Analysis")
-st.caption("Goturdag | Sentinel-2 | 2024-2025")
+st.subheader("Sentinel-2 spectral change analysis | Goturdag, Azerbaijan")
+st.caption("Research prototype v2.0 — unsupervised spectral analysis, not a validated mudflow detector.")
 
-# Load results
-cluster_file = OUT / "cluster_statistics.csv"
-geo_file = OUT / "geospatial_analysis.csv"
-map_file = OUT / "final_change_map.png"
-spectral_file = OUT / "spectral_change.png"
+if st.button("Run full analysis pipeline", type="primary"):
+    import subprocess, sys
+    result = subprocess.run([sys.executable, str(ROOT / "run_analysis.py")], cwd=ROOT, capture_output=True, text=True)
+    if result.returncode == 0:
+        st.success("Analysis completed. Refreshing dashboard.")
+        st.rerun()
+    else:
+        st.error("Pipeline failed.")
+        st.code(result.stderr[-5000:] or result.stdout[-5000:])
 
-if not all(p.exists() for p in [
-    cluster_file, geo_file, map_file
-]):
-    st.error("Analysis outputs are missing. Run the processing pipeline first.")
+required = ["cluster_statistics.csv", "geospatial_analysis.csv", "data_quality.csv", "analysis_metadata.json"]
+missing = [x for x in required if not (OUT / x).exists()]
+if missing:
+    st.warning("Outputs are not ready. Click 'Run full analysis pipeline'. Missing: " + ", ".join(missing))
     st.stop()
 
-clusters = pd.read_csv(cluster_file)
-geo = pd.read_csv(geo_file)
+clusters = pd.read_csv(OUT / "cluster_statistics.csv")
+geo = pd.read_csv(OUT / "geospatial_analysis.csv")
+quality = pd.read_csv(OUT / "data_quality.csv")
+indices_path = OUT / "index_change.csv"
+indices = pd.read_csv(indices_path) if indices_path.exists() else pd.DataFrame()
+meta = json.loads((OUT / "analysis_metadata.json").read_text(encoding="utf-8"))
 
-# Source coverage
-coverage = {}
+a, b, c, d = st.columns(4)
+a.metric("Common valid pixels", f'{meta["common_valid_pixels"]:,}')
+c.metric("Clustered pixels", f'{meta["clustered_pixels"]:,}')
+b.metric("Spectral clusters", len(clusters))
+d.metric("Mapped footprint", f'{geo["area_hectares"].sum():.2f} ha')
+st.info("Mapped footprint is the area of valid clustered pixels, not an estimate of mudflow area.")
 
-for year, date in [
-    ("2024", "20240805"),
-    ("2025", "20250830")
-]:
-    f = next(RAW.glob(f"*{date}*B02.tif"), None)
-
-    if f:
-        with rasterio.open(f) as ds:
-            coverage[year] = (
-                int((ds.read_masks(1) > 0).sum()),
-                ds.width * ds.height
-            )
-
-common_pixels = 0
-
-mask_file = OUT / "common_mask.tif"
-
-if mask_file.exists():
-    with rasterio.open(mask_file) as ds:
-        common_pixels = int(ds.read(1).sum())
-
-# Dashboard
-st.header("Project Dashboard")
-
-c1, c2, c3, c4 = st.columns(4)
-
-c1.metric("Common Valid Pixels", f"{common_pixels:,}")
-c2.metric("Analyzed Area", f"{geo.area_hectares.sum():.2f} ha")
-c3.metric("Spectral Clusters", len(clusters))
-c4.metric("Connected Components", int(geo.connected_components.sum()))
-
-st.divider()
-
-# Data coverage
-st.header("Satellite Data Quality")
-
-coverage_df = pd.DataFrame([
-    {
-        "Year": year,
-        "Valid Pixels": valid,
-        "Total Pixels": total,
-        "Coverage (%)": round(valid / total * 100, 2)
-    }
-    for year, (valid, total) in coverage.items()
-])
-
-st.dataframe(coverage_df, use_container_width=True)
-
-st.warning(
-    "The 2025 image has only 0.62% valid coverage. "
-    "Results are preliminary and should not be interpreted "
-    "as confirmed mudflow detection."
-)
-
-# Maps
-st.header("Geospatial Analysis")
+st.header("Data quality")
+st.dataframe(quality, width="stretch", hide_index=True)
+if (quality["valid_coverage_percent"] < 10).any():
+    st.warning("At least one acquisition has less than 10% valid coverage. Treat all change results as highly preliminary.")
+if not quality["scl_cloud_mask_applied"].all():
+    st.warning("SCL cloud/shadow masking was not available for every date. Provide SCL GeoTIFFs to enable it.")
 
 left, right = st.columns(2)
-
 with left:
-    st.subheader("Change Cluster Map")
-    st.image(str(map_file), use_container_width=True)
-
+    st.subheader("Exploratory spectral clusters")
+    p = OUT / "final_change_map.png"
+    if p.exists(): st.image(str(p), width="stretch")
 with right:
-    if spectral_file.exists():
-        st.subheader("Spectral Change")
-        st.image(str(spectral_file), use_container_width=True)
+    st.subheader("Band reflectance change")
+    p = OUT / "spectral_change.png"
+    if p.exists(): st.image(str(p), width="stretch")
 
-# Cluster statistics
-st.header("Machine Learning Results")
+st.header("Machine-learning summary")
+st.dataframe(clusters, width="stretch", hide_index=True)
+st.bar_chart(clusters.set_index("cluster")["percentage"])
+st.header("Geospatial summary")
+st.dataframe(geo, width="stretch", hide_index=True)
+st.header("Spectral indices")
+if indices.empty:
+    st.warning("NDVI, NDWI, NDMI and BSI are unavailable until the corresponding B08/B11 input bands are supplied for both dates.")
+else:
+    st.dataframe(indices, width="stretch", hide_index=True)
 
-st.dataframe(clusters, use_container_width=True)
+st.header("Run metadata")
+st.json(meta)
 
-st.bar_chart(
-    clusters.set_index("cluster")["percentage"]
-)
+st.header("Downloads")
+for name in ["change_clusters.tif", "common_mask.tif", "cluster_statistics.csv", "geospatial_analysis.csv", "data_quality.csv", "index_change.csv", "analysis_metadata.json", "final_change_map.png", "spectral_change.png"]:
+    p = OUT / name
+    if p.exists():
+        st.download_button(f"Download {name}", data=p.read_bytes(), file_name=name, key=name)
 
-# Geospatial statistics
-st.header("Geospatial Statistics")
-
-st.dataframe(geo, use_container_width=True)
-
-st.bar_chart(
-    geo.set_index("cluster")["area_hectares"]
-)
-
-# Downloads
-st.header("Export Results")
-
-for filename, label in [
-    ("change_clusters.tif", "Cluster GeoTIFF"),
-    ("common_mask.tif", "Common Validity Mask"),
-    ("cluster_statistics.csv", "Cluster Statistics CSV"),
-    ("geospatial_analysis.csv", "Geospatial Analysis CSV"),
-    ("final_change_map.png", "Final Map"),
-    ("spectral_change.png", "Spectral Change Map"),
-]:
-    path = OUT / filename
-
-    if path.exists():
-        st.download_button(
-            label=f"Download {label}",
-            data=path.read_bytes(),
-            file_name=filename,
-            key=filename
-        )
-
-# PDF report
-def generate_report():
-    buffer = BytesIO()
-
-    doc = SimpleDocTemplate(
-        buffer,
-        pagesize=A4
-    )
-
+def make_pdf():
+    buf = BytesIO()
+    doc = SimpleDocTemplate(buf, pagesize=A4)
     styles = getSampleStyleSheet()
-    story = []
-
-    story.append(Paragraph(
-        "MUDVOL-AI Research Report",
-        styles["Title"]
-    ))
-
-    story.append(Spacer(1, 15))
-
-    story.append(Paragraph(
-        "Study Area: Goturdag, Azerbaijan",
-        styles["Heading2"]
-    ))
-
-    story.append(Paragraph(
-        "Satellite observations: 05 August 2024 and "
-        "30 August 2025.",
-        styles["Normal"]
-    ))
-
-    story.append(Spacer(1, 15))
-
-    story.append(Paragraph(
-        "Data Quality",
-        styles["Heading2"]
-    ))
-
-    quality = [
-        ["Year", "Valid Pixels", "Coverage (%)"]
+    story = [
+        Paragraph("MUDVOL-AI v2.0 — Research Report", styles["Title"]),
+        Spacer(1, 12),
+        Paragraph("Study area: Goturdag, Azerbaijan. Satellite: Sentinel-2 L2A.", styles["BodyText"]),
+        Paragraph("Dates: 2024-08-05 and 2025-08-30.", styles["BodyText"]),
+        Spacer(1, 12),
+        Paragraph("Data quality", styles["Heading2"]),
     ]
-
-    for year, (valid, total) in coverage.items():
-        quality.append([
-            year,
-            str(valid),
-            str(round(valid / total * 100, 2))
-        ])
-
-    story.append(Table(quality))
-    story.append(Spacer(1, 15))
-
-    story.append(Paragraph(
-        "Machine Learning Results",
-        styles["Heading2"]
-    ))
-
-    table_data = [
-        ["Cluster", "Pixels", "Percentage"]
-    ]
-
-    for _, row in clusters.iterrows():
-        table_data.append([
-            str(int(row["cluster"])),
-            str(int(row["pixels"])),
-            str(round(row["percentage"], 2))
-        ])
-
-    story.append(Table(table_data))
-    story.append(Spacer(1, 15))
-
-    story.append(Paragraph(
-        "Geospatial Results",
-        styles["Heading2"]
-    ))
-
-    geo_data = [
-        ["Cluster", "Area (ha)", "Components"]
-    ]
-
-    for _, row in geo.iterrows():
-        geo_data.append([
-            str(int(row["cluster"])),
-            str(row["area_hectares"]),
-            str(int(row["connected_components"]))
-        ])
-
-    story.append(Table(geo_data))
-    story.append(Spacer(1, 20))
-
-    story.append(Paragraph(
-        "Scientific Limitations",
-        styles["Heading2"]
-    ))
-
-    story.append(Paragraph(
-        "The analysis uses visible Sentinel-2 bands B02, B03 "
-        "and B04. K-Means identifies spectral similarity groups, "
-        "not confirmed mudflow events. The 2025 observation "
-        "has limited valid pixel coverage. Cloud contamination, "
-        "surface conditions, atmospheric effects and acquisition "
-        "differences may influence the results. Independent "
-        "validation and additional spectral bands are required "
-        "before geological interpretations or hazard conclusions.",
-        styles["BodyText"]
-    ))
-
-    story.append(Spacer(1, 15))
-
-    story.append(Paragraph(
-        "Generated automatically by MUDVOL-AI v1.0",
-        styles["Italic"]
-    ))
-
+    q = [["Year", "Date", "Valid pixels", "Coverage %", "SCL masked"]]
+    for _, r in quality.iterrows():
+        q.append([str(r.year), str(r.date), str(r.valid_pixels), str(r.valid_coverage_percent), str(r.scl_cloud_mask_applied)])
+    story.append(Table(q, repeatRows=1, style=TableStyle([("BACKGROUND",(0,0),(-1,0),colors.lightgrey),("GRID",(0,0),(-1,-1),0.4,colors.grey),("FONTSIZE",(0,0),(-1,-1),8)])))
+    story += [Spacer(1, 12), Paragraph("Cluster statistics", styles["Heading2"])]
+    story.append(Table([list(clusters.columns)] + clusters.astype(str).values.tolist(), repeatRows=1, style=TableStyle([("BACKGROUND",(0,0),(-1,0),colors.lightgrey),("GRID",(0,0),(-1,-1),0.4,colors.grey),("FONTSIZE",(0,0),(-1,-1),7)])))
+    story += [Spacer(1, 12), Paragraph("Geospatial summary", styles["Heading2"])]
+    story.append(Table([list(geo.columns)] + geo.astype(str).values.tolist(), repeatRows=1, style=TableStyle([("BACKGROUND",(0,0),(-1,0),colors.lightgrey),("GRID",(0,0),(-1,-1),0.4,colors.grey),("FONTSIZE",(0,0),(-1,-1),7)])))
+    story += [Spacer(1, 12), Paragraph("Interpretation and limitations", styles["Heading2"]),
+      Paragraph("K-Means labels are unsupervised spectral similarity groups, not confirmed mudflow events. The common valid pixel footprint is not a mudflow area estimate. Cloud/shadow masking is applied only where SCL input rasters are available. Missing B08/B11 bands prevent calculation of the related vegetation/moisture indices. Seasonal, atmospheric, illumination and surface-moisture differences may affect spectral changes. No ground displacement is measured. Independent geological and field validation, suitable cloud-free acquisitions and adequate spatial coverage are required before geological conclusions.", styles["BodyText"]),
+      Spacer(1, 8), Paragraph("Generated by MUDVOL-AI v2.0. Research prototype; not an operational hazard-warning system.", styles["Italic"])]
     doc.build(story)
-    buffer.seek(0)
+    return buf.getvalue()
 
-    return buffer.getvalue()
-
-
-st.header("Scientific Report")
-
-if st.button("Generate PDF Research Report"):
-    pdf = generate_report()
-
-    st.download_button(
-        "Download MUDVOL-AI Research Report",
-        data=pdf,
-        file_name="MUDVOL_AI_Research_Report.pdf",
-        mime="application/pdf"
-    )
-
-st.divider()
-
-st.caption(
-    "MUDVOL-AI v1.0 | Research Prototype | "
-    "Sentinel-2 Geospatial Analysis"
-)
+if st.button("Generate PDF research report"):
+    st.download_button("Download PDF report", data=make_pdf(), file_name="MUDVOL_AI_v2_Research_Report.pdf", mime="application/pdf")
