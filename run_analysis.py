@@ -68,7 +68,10 @@ def read_aligned(path: Path, reference: dict, categorical: bool = False):
 
 def reflectance(arr: np.ndarray) -> np.ndarray:
     # Sentinel-2 L2A integer DN commonly uses a 10000 scale factor.
-    return arr / 10000.0 if np.nanpercentile(arr[arr > 0], 99) > 2 else arr
+    positive = arr[np.isfinite(arr) & (arr > 0)]
+    if positive.size == 0:
+        return arr.astype(np.float32)
+    return arr / 10000.0 if np.percentile(positive, 99) > 2 else arr
 
 
 def safe_ratio(a, b):
@@ -161,7 +164,7 @@ def main():
         d = b - a
         finite = common & np.isfinite(d)
         if finite.any():
-            feature_arrays.append(d[finite])
+            feature_arrays.append(d[common])
             feature_names.append(f"delta_{name}")
             idx_rows.append({
                 "index": name, "mean_2024": float(np.nanmean(a[finite])),
