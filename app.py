@@ -12,7 +12,7 @@ from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, Tabl
 ROOT = Path(__file__).resolve().parent
 OUT = ROOT / "outputs"
 
-st.set_page_config(page_title="MUDVOL-AI v2.0", page_icon="🌋", layout="wide")
+st.set_page_config(page_title="MUDVOL-AI v2.1", page_icon="🌋", layout="wide")
 st.title("MUDVOL-AI")
 st.subheader("Sentinel-2 spectral change analysis | Goturdag, Azerbaijan")
 st.caption("Research prototype v2.0 — unsupervised spectral analysis, not a validated mudflow detector.")
@@ -92,7 +92,7 @@ def make_pdf():
         Paragraph("MUDVOL-AI v2.0 — Research Report", styles["Title"]),
         Spacer(1, 12),
         Paragraph("Study area: Goturdag, Azerbaijan. Satellite: Sentinel-2 L2A.", styles["BodyText"]),
-        Paragraph("Dates: 2024-08-05 and 2025-08-30.", styles["BodyText"]),
+        Paragraph("Acquisitions: 2024-08-02 and 2025-08-27 (near-date replacements for original target dates).", styles["BodyText"]),
         Spacer(1, 12),
         Paragraph("Data quality", styles["Heading2"]),
     ]
