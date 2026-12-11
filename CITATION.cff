@@ -1,0 +1,8 @@
+cff-version: 1.2.0
+message: "If you use MUDVOL-AI, please cite this software."
+title: "MUDVOL-AI: Sentinel-2 Spectral Change Analysis for Goturdag"
+type: software
+authors:
+  - family-names: Abiyev
+    given-names: Rasim
+repository-code: "https://github.com/RasimAbiyev/MUDVOL-AI"
