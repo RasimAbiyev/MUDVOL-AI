@@ -1,4 +1,4 @@
-cluster,pixels,percentage,B02_mean_change,B03_mean_change,B04_mean_change
-1,1053,69.41,-0.00187,-0.00138,0.00473
-2,428,28.21,-0.01502,-0.01603,-0.01135
-3,36,2.37,-0.24536,-0.01083,-0.00696
+cluster,pixels,percentage,delta_B02_mean_change,delta_B03_mean_change,delta_B04_mean_change,delta_B08_mean_change,delta_B11_mean_change,delta_BSI_mean_change,delta_NDMI_mean_change,delta_NDVI_mean_change,delta_NDWI_mean_change
+1,419,29.51,-0.014644,-0.01565,-0.010803,-0.00899,-0.010742,0.005487,-0.000952,0.00396,-0.013747
+2,965,67.96,-0.001491,-0.000909,0.005274,0.007573,0.003641,0.000272,0.00722,0.001972,-0.012686
+3,36,2.54,-0.245356,-0.010828,-0.006961,-0.003317,-0.013922,0.227992,0.010278,0.006222,-0.014393

@@ -1,0 +1,49 @@
+{
+  "project": "MUDVOL-AI",
+  "version": "2.0",
+  "study_area": "Goturdag, Azerbaijan",
+  "dates": {
+    "2024": "20240805",
+    "2025": "20250830"
+  },
+  "crs": "EPSG:32639",
+  "shape": [
+    563,
+    437
+  ],
+  "pixel_area_square_metres": 100.0,
+  "common_valid_pixels": 1420,
+  "clustered_pixels": 1420,
+  "feature_names": [
+    "2024_B02",
+    "2024_B03",
+    "2024_B04",
+    "2024_B08",
+    "2024_B11",
+    "2025_B02",
+    "2025_B03",
+    "2025_B04",
+    "2025_B08",
+    "2025_B11",
+    "delta_B02",
+    "delta_B03",
+    "delta_B04",
+    "delta_B08",
+    "delta_B11",
+    "delta_BSI",
+    "delta_NDMI",
+    "delta_NDVI",
+    "delta_NDWI"
+  ],
+  "available_indices": [
+    "BSI",
+    "NDMI",
+    "NDVI",
+    "NDWI"
+  ],
+  "scl_masking": {
+    "2024": true,
+    "2025": true
+  },
+  "interpretation": "Unsupervised spectral groups only; not validated mudflow detection or displacement measurement."
+}
