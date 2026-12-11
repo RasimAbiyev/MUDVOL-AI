@@ -6,3 +6,7 @@ scikit-learn
 scipy
 streamlit
 reportlab
+requests
+pystac-client
+planetary-computer
+Pillow
