@@ -28,3 +28,21 @@ Pixel area is derived from the raster affine transform determinant. Cluster area
 
 ## Limitations
 A two-date comparison cannot isolate seasonal, atmospheric, illumination, moisture or land-cover effects from geological change. No displacement, eruption, flow depth or hazard probability is estimated. Geological conclusions require multi-date analysis, independent field observations and geological interpretation. This prototype is not an operational hazard-warning system.
+
+
+## Radiometric processing
+
+Both Sentinel-2 L2A acquisitions use Processing Baseline 05.11.
+For these scenes, surface reflectance is calculated as:
+
+`BOA reflectance = (DN - 1000) / 10000`
+
+Zero-valued pixels are treated as NoData. The analysis uses a common
+valid-pixel mask and applies SCL classes 4, 5 and 6. Band alignment
+uses bilinear resampling for reflectance bands and nearest-neighbour
+resampling for the categorical SCL layer.
+
+The acquisitions are 2024-08-02 and 2025-08-27, three days earlier
+than the nominal target dates. Results describe spectral differences
+and unsupervised clusters; they do not establish mudflow occurrence,
+ground displacement, or hazard probability.

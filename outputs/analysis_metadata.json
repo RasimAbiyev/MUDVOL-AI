@@ -1,19 +1,53 @@
 {
   "project": "MUDVOL-AI",
-  "version": "2.0",
+  "version": "2.1",
   "study_area": "Goturdag, Azerbaijan",
   "dates": {
-    "2024": "20240805",
-    "2025": "20250830"
+    "2024": "2024-08-02",
+    "2025": "2025-08-27"
   },
+  "nominal_target_dates": {
+    "2024": "2024-08-05",
+    "2025": "2025-08-30"
+  },
+  "date_offsets_days": {
+    "2024": -3,
+    "2025": -3
+  },
+  "scene_inventory": [
+    {
+      "date": "2024-08-02",
+      "item_id": "S2B_MSIL2A_20240802T072619_R049_T39TUE_20240802T085501",
+      "cloud_cover_percent": 3.418631,
+      "aoi_footprint_coverage_percent": 100.0,
+      "B02": "data\\raw\\S2B_MSIL2A_20240802T072619_R049_T39TUE_20240802T085501_B02.tif",
+      "B03": "data\\raw\\S2B_MSIL2A_20240802T072619_R049_T39TUE_20240802T085501_B03.tif",
+      "B04": "data\\raw\\S2B_MSIL2A_20240802T072619_R049_T39TUE_20240802T085501_B04.tif",
+      "B08": "data\\raw\\S2B_MSIL2A_20240802T072619_R049_T39TUE_20240802T085501_B08.tif",
+      "B11": "data\\raw\\S2B_MSIL2A_20240802T072619_R049_T39TUE_20240802T085501_B11.tif",
+      "SCL": "data\\raw\\S2B_MSIL2A_20240802T072619_R049_T39TUE_20240802T085501_SCL.tif"
+    },
+    {
+      "date": "2025-08-27",
+      "item_id": "S2B_MSIL2A_20250827T072619_R049_T39TUE_20250827T082849",
+      "cloud_cover_percent": 0.650801,
+      "aoi_footprint_coverage_percent": 100.0,
+      "B02": "data\\raw\\S2B_MSIL2A_20250827T072619_R049_T39TUE_20250827T082849_B02.tif",
+      "B03": "data\\raw\\S2B_MSIL2A_20250827T072619_R049_T39TUE_20250827T082849_B03.tif",
+      "B04": "data\\raw\\S2B_MSIL2A_20250827T072619_R049_T39TUE_20250827T082849_B04.tif",
+      "B08": "data\\raw\\S2B_MSIL2A_20250827T072619_R049_T39TUE_20250827T082849_B08.tif",
+      "B11": "data\\raw\\S2B_MSIL2A_20250827T072619_R049_T39TUE_20250827T082849_B11.tif",
+      "SCL": "data\\raw\\S2B_MSIL2A_20250827T072619_R049_T39TUE_20250827T082849_SCL.tif"
+    }
+  ],
   "crs": "EPSG:32639",
   "shape": [
     563,
     437
   ],
   "pixel_area_square_metres": 100.0,
-  "common_valid_pixels": 1420,
-  "clustered_pixels": 1420,
+  "common_valid_pixels": 245157,
+  "clustered_pixels": 245157,
   "feature_names": [
     "2024_B02",
     "2024_B03",

@@ -1,3 +1,3 @@
 year,date,available_bands,missing_bands,scl_cloud_mask_applied,valid_pixels,total_pixels,valid_coverage_percent
-2024,20240805,"B02,B03,B04,B08,B11,SCL",,True,5284,246031,2.148
-2025,20250830,"B02,B03,B04,B08,B11,SCL",,True,1420,246031,0.577
+2024,20240802,"B02,B03,B04,B08,B11,SCL",,True,245157,246031,99.645
+2025,20250827,"B02,B03,B04,B08,B11,SCL",,True,245157,246031,99.645

@@ -8,3 +8,9 @@ venv/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Local satellite source data
+data/raw/
+outputs_corrected/
+*.aux.xml
+MUDVOL_AI_FINAL_REVIEW.zip

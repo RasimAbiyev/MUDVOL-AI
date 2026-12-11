@@ -29,3 +29,10 @@ GeoTIFF masks and clusters, PNG maps, CSV data-quality/cluster/geospatial/index 
 K-Means groups are spectral similarity clusters, not verified mudflow labels. Cluster area is not mudflow area. A two-date comparison cannot isolate seasonal, atmospheric, illumination, moisture or land-cover effects. No displacement, eruption, flow depth or hazard probability is estimated. Geological conclusions require multi-date analysis, independent field observations and geological validation.
 
 This is a research prototype, not a hazard-warning system.
+
+## Radiometric scaling
+
+Both Sentinel-2 L2A scenes use Processing Baseline 05.11. BOA surface
+reflectance is calculated as `(DN - 1000) / 10000`. Zero-valued pixels
+are treated as NoData before analysis. This correction is applied to
+reflectance bands; SCL remains categorical data.

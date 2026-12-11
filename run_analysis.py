@@ -1,4 +1,4 @@
-"""MUDVOL-AI v2.1 unified analysis pipeline.
+﻿"""MUDVOL-AI v2.1 unified analysis pipeline.
 
 Reads date-stamped Sentinel-2 GeoTIFF bands from data/raw, applies available
 raster validity masks and optional SCL cloud/shadow masking, computes spectral
@@ -81,13 +81,11 @@ def read_aligned(path: Path, reference: dict, categorical: bool = False):
 
 
 def reflectance(arr: np.ndarray) -> np.ndarray:
-    # Sentinel-2 L2A integer DN commonly uses a 10000 scale factor.
-    positive = arr[np.isfinite(arr) & (arr > 0)]
-    if positive.size == 0:
-        return arr.astype(np.float32)
-    return arr / 10000.0 if np.percentile(positive, 99) > 2 else arr
-
-
+    """Convert Sentinel-2 PB 05.11 DN to BOA reflectance."""
+    arr = np.asarray(arr, dtype=np.float32)
+    result = (arr - 1000.0) / 10000.0
+    result[arr <= 0] = np.nan
+    return result
 def safe_ratio(a, b):
     den = a + b
     return np.divide(a - b, den, out=np.full_like(a, np.nan), where=np.abs(den) > 1e-8)
