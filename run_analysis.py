@@ -34,6 +34,20 @@ CLEAR_SCL = (4, 5, 6)  # vegetation, bare soil, water; excludes cloud/shadow cla
 
 
 def locate(date: str, band: str) -> Path | None:
+    # If the acquisition downloader has selected a scene, keep every band
+    # tied to that same STAC item; never silently mix scenes from one date.
+    inventory = ROOT / "results" / "scene_inventory_v2.csv"
+    if inventory.exists():
+        try:
+            selected = pd.read_csv(inventory)
+            date_iso = f"{date[:4]}-{date[4:6]}-{date[6:]}"
+            rows = selected[selected["date"].astype(str) == date_iso]
+            if not rows.empty:
+                item_id = str(rows.iloc[0]["item_id"])
+                exact = RAW / f"{item_id}_{band}.tif"
+                return exact if exact.exists() else None
+        except Exception:
+            pass
     found = sorted(RAW.glob(f"*{date}*{band}.tif"))
     return found[0] if found else None
 
