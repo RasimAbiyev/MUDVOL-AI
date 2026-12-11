@@ -10,3 +10,5 @@ requests
 pystac-client
 planetary-computer
 Pillow
+pyproj
+shapely
