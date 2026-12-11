@@ -30,7 +30,8 @@ AOI_UTM = geom_transform(PROJECT, box(*BBOX))
 
 
 def find_pinned_scene(catalog, date, expected_id):
-    item = catalog.get_collection("sentinel-2-l2a").get_item(expected_id)
+    items = list(catalog.search(collections=["sentinel-2-l2a"], ids=[expected_id], max_items=1).items())
+    item = items[0] if items else None
     if item is None:
         raise RuntimeError(f"Pinned STAC item not found: {expected_id}")
     if item.datetime.strftime("%Y-%m-%d") != date:
