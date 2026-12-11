@@ -1,26 +1,31 @@
-# MUDVOL-AI v2.0
+# MUDVOL-AI v2.1
 
 Exploratory Sentinel-2 L2A spectral-change analysis for the Goturdag mud-volcano area, Azerbaijan.
 
-## Run locally
+## Run locally (Windows PowerShell)
 ```powershell
+git pull origin main
 python -m pip install -r requirements.txt
+python download_sentinel2.py
 python run_analysis.py
+python -m unittest -v
 python -m streamlit run app.py
 ```
 
-## Inputs
-Put GeoTIFF bands in `data/raw/`. Filenames must include the acquisition date and band token:
-- 2024: `20240805` and 2025: `20250830`
-- Required: B02, B03, B04
-- Optional: B08, B11, SCL
+## Satellite acquisitions
+The pipeline uses two pinned Sentinel-2 L2A acquisitions selected for full geometric coverage of the study AOI and consistent S2B platform:
+- 2024-08-02: `S2B_MSIL2A_20240802T072619_R049_T39TUE_20240802T085501`
+- 2025-08-27: `S2B_MSIL2A_20250827T072619_R049_T39TUE_20250827T082849`
 
-The pipeline aligns all inputs to the 2024 B02 grid. Reflectance bands are resampled bilinearly; SCL is nearest-neighbour. SCL classes 4, 5 and 6 are retained when SCL is available. NDVI and NDWI require B08; NDMI and BSI require B08 and B11.
+These are near-date replacements for the original nominal targets (2024-08-05 and 2025-08-30), each shifted by three days. They must not be described as observations from the original dates. The downloader validates at least 99.5% AOI polygon-footprint overlap before downloading. Geometric overlap does not guarantee cloud-free pixels; inspect the AOI-specific valid coverage and SCL mask in the generated quality table.
+
+## Inputs and processing
+The downloader fetches B02, B03, B04, B08, B11 and SCL from Microsoft Planetary Computer STAC. Files are stored in `data/raw/`; the selected item IDs and scene metadata are written to `results/scene_inventory_v2.csv`. The analysis aligns all bands to the 2024-08-02 B02 grid. Reflectance bands are resampled bilinearly; SCL is nearest-neighbour. SCL classes 4, 5 and 6 are retained. NDVI and NDWI require B08; NDMI and BSI require B08 and B11.
 
 ## Outputs
-GeoTIFF masks and clusters, PNG maps, CSV data-quality/cluster/geospatial/index tables, and JSON run metadata are written to `outputs/`.
+GeoTIFF masks and clusters, PNG maps, CSV data-quality/cluster/geospatial/index tables, and JSON run metadata are written to `outputs/`. The Streamlit dashboard can generate a PDF summary and download outputs.
 
 ## Scientific limits
-K-Means groups are spectral similarity clusters, not verified mudflow labels. The valid common footprint is not mudflow area. The committed 2025 scene previously had only 0.62% valid coverage, making comparison weak. SCL masking is conditional on SCL files being provided. Seasonal, atmospheric, illumination and moisture differences can affect reflectance. No displacement is measured. Independent geological/field validation and adequate cloud-free scenes are necessary before geological conclusions.
+K-Means groups are spectral similarity clusters, not verified mudflow labels. Cluster area is not mudflow area. A two-date comparison cannot isolate seasonal, atmospheric, illumination, moisture or land-cover effects. No displacement, eruption, flow depth or hazard probability is estimated. Geological conclusions require multi-date analysis, independent field observations and geological validation.
 
 This is a research prototype, not a hazard-warning system.
