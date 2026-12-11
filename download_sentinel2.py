@@ -1,52 +1,55 @@
-"""Download matching Sentinel-2 L2A bands for the two MUDVOL-AI target dates.
+"""Download AOI-clipped Sentinel-2 L2A scenes for MUDVOL-AI.
 
-Uses Microsoft Planetary Computer STAC. BBOX is an approximate AOI inherited
-from the initial prototype and MUST be visually/geographically verified.
+The acquisitions are deliberately pinned to the verified full-AOI scenes:
+2024-08-02 (S2B) and 2025-08-27 (S2B). They are near-date substitutes for
+the original target dates, not the original dates themselves.
 """
-from datetime import datetime, timezone
 from pathlib import Path
 
 import planetary_computer as pc
+import pandas as pd
 import rasterio
 from rasterio.windows import from_bounds
 from rasterio.warp import transform_bounds
 from pystac_client import Client
+from pyproj import Transformer
+from shapely.geometry import box, shape
+from shapely.ops import transform as geom_transform
 
 ROOT = Path(__file__).resolve().parent
 RAW = ROOT / "data" / "raw"
 RAW.mkdir(parents=True, exist_ok=True)
-
-# Approximate Goturdag AOI used by the initial prototype. Verify before research use.
-LON, LAT, HALF = 49.36, 39.97, 0.025
-BBOX = [LON - HALF, LAT - HALF, LON + HALF, LAT + HALF]
-TARGET_DATES = ("2024-08-05", "2025-08-30")
+BBOX = [49.3346, 39.9543, 49.3846, 40.0043]
+TARGETS = {
+    "2024-08-02": "S2B_MSIL2A_20240802T072619_R049_T39TUE_20240802T085501",
+    "2025-08-27": "S2B_MSIL2A_20250827T072619_R049_T39TUE_20250827T082849",
+}
 BANDS = ("B02", "B03", "B04", "B08", "B11", "SCL")
+PROJECT = Transformer.from_crs("EPSG:4326", "EPSG:32639", always_xy=True).transform
+AOI_UTM = geom_transform(PROJECT, box(*BBOX))
 
 
-def find_scene(catalog, date):
-    start = f"{date}T00:00:00Z"
-    end = f"{date}T23:59:59Z"
-    search = catalog.search(
-        collections=["sentinel-2-l2a"],
-        bbox=BBOX,
-        datetime=f"{start}/{end}",
-        query={"eo:cloud_cover": {"lt": 80}},
-        max_items=100,
-    )
-    items = list(search.items())
-    if not items:
-        raise RuntimeError(f"No Sentinel-2 L2A scene found for {date} and AOI.")
-    items.sort(key=lambda item: item.properties.get("eo:cloud_cover", 100))
-    return items[0]
+def find_pinned_scene(catalog, date, expected_id):
+    item = catalog.get_collection("sentinel-2-l2a").get_item(expected_id)
+    if item is None:
+        raise RuntimeError(f"Pinned STAC item not found: {expected_id}")
+    if item.datetime.strftime("%Y-%m-%d") != date:
+        raise RuntimeError(f"Unexpected acquisition date for {expected_id}")
+    footprint = geom_transform(PROJECT, shape(item.geometry))
+    coverage = footprint.intersection(AOI_UTM).area / AOI_UTM.area * 100
+    print(f"{date}: {expected_id} | AOI footprint coverage={coverage:.2f}%")
+    if coverage < 99.5:
+        raise RuntimeError(
+            f"Scene covers only {coverage:.2f}% of AOI; refusing incomplete download."
+        )
+    return item, coverage
 
 
 def download_band(item, band):
     signed = pc.sign(item)
     if band not in signed.assets:
-        print(f"  SKIP {band}: asset unavailable")
-        return None
-    href = signed.assets[band].href
-    with rasterio.open(href) as src:
+        raise RuntimeError(f"Required Sentinel-2 asset missing: {band}")
+    with rasterio.open(signed.assets[band].href) as src:
         bounds = transform_bounds("EPSG:4326", src.crs, *BBOX, densify_pts=21)
         window = from_bounds(*bounds, transform=src.transform)
         window = window.round_offsets().round_lengths()
@@ -58,31 +61,35 @@ def download_band(item, band):
             transform=src.window_transform(window),
             compress="deflate",
         )
-    path = RAW / f"{item.id}_{band}.tif"
-    with rasterio.open(path, "w", **profile) as dst:
+    output = RAW / f"{item.id}_{band}.tif"
+    with rasterio.open(output, "w", **profile) as dst:
         dst.write(data, 1)
-    return path
+    return output
 
 
 def main():
     catalog = Client.open("https://planetarycomputer.microsoft.com/api/stac/v1")
-    inventory = []
-    for date in TARGET_DATES:
-        print(f"Searching {date} ...")
-        item = find_scene(catalog, date)
+    rows = []
+    for date, expected_id in TARGETS.items():
+        item, coverage = find_pinned_scene(catalog, date, expected_id)
         cloud = item.properties.get("eo:cloud_cover")
-        print(f"Selected {item.id} | cloud cover={cloud}%")
-        row = {"date": date, "item_id": item.id, "cloud_cover_percent": cloud}
+        print(f"Downloading {date}; cloud cover={cloud}%")
+        row = {
+            "date": date, "item_id": item.id,
+            "cloud_cover_percent": cloud,
+            "aoi_footprint_coverage_percent": round(coverage, 3),
+        }
         for band in BANDS:
             path = download_band(item, band)
-            row[band] = str(path.relative_to(ROOT)) if path else "unavailable"
-            if path:
-                print(f"  saved {band}: {path.name}")
-        inventory.append(row)
+            row[band] = str(path.relative_to(ROOT))
+            print(f"  {band}: {path.name}")
+        rows.append(row)
 
-    import pandas as pd
-    pd.DataFrame(inventory).to_csv(ROOT / "results" / "scene_inventory_v2.csv", index=False)
-    print("\nDownload finished. Run: python run_analysis.py")
+    inventory_path = ROOT / "results" / "scene_inventory_v2.csv"
+    inventory_path.parent.mkdir(parents=True, exist_ok=True)
+    pd.DataFrame(rows).to_csv(inventory_path, index=False)
+    print(f"\nDownload complete: {inventory_path}")
+    print("Next: python run_analysis.py")
 
 
 if __name__ == "__main__":
