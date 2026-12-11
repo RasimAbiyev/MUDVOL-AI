@@ -1,0 +1,8 @@
+rasterio
+numpy
+pandas
+matplotlib
+scikit-learn
+scipy
+streamlit
+reportlab

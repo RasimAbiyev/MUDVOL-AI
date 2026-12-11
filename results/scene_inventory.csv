@@ -1,0 +1,3 @@
+date,item_id,cloud_cover_percent,bbox_wgs84,source,preview
+2024-08-05,S2B_MSIL2A_20240805T073619_R092_T39TUE_20240805T121407,6.3e-05,"[49.335, 39.945, 49.385, 39.995]",Microsoft Planetary Computer / Sentinel-2 L2A,C:\MUDVOL-AI\data\processed\goturdag_2024-08-05_true_color.png
+2025-08-30,S2B_MSIL2A_20250830T073619_R092_T39TUE_20250830T094013,0.000631,"[49.335, 39.945, 49.385, 39.995]",Microsoft Planetary Computer / Sentinel-2 L2A,C:\MUDVOL-AI\data\processed\goturdag_2025-08-30_true_color.png

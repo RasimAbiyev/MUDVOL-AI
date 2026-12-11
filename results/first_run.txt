@@ -1,0 +1,7 @@
+MUDVOL-AI first data acquisition run
+Run date UTC: 2026-12-11T18:12:17.398074+00:00
+AOI bbox WGS84: [49.335, 39.945, 49.385, 39.995]
+Search period: 2023-01-01 to 2026-12-11
+Cloud threshold: 25%
+Scenes selected: 2
+Interpretation: RGB change screening is exploratory only; it is not validated mudflow segmentation or displacement measurement.
