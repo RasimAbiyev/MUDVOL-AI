@@ -19,7 +19,7 @@ from shapely.ops import transform as geom_transform
 ROOT = Path(__file__).resolve().parent
 RAW = ROOT / "data" / "raw"
 RAW.mkdir(parents=True, exist_ok=True)
-BBOX = [49.335, 39.945, 49.385, 39.995]
+BBOX = [49.3346, 39.9543, 49.3846, 40.0043]
 TARGETS = {
     "2024-08-02": "S2B_MSIL2A_20240802T072619_R049_T39TUE_20240802T085501",
     "2025-08-27": "S2B_MSIL2A_20250827T072619_R049_T39TUE_20250827T082849",
