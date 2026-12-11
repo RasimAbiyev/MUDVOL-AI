@@ -1,0 +1,4 @@
+site,longitude,latitude,coordinate_source,aoi_radius_m,aoi_status
+Goturdag,49.35905,39.973044,"Komatsu & Feyzullayev (2024), edifice coordinate",2500,"Provisional screening buffer; not a geological boundary"
+Lokbatan,49.708319,40.304322,"Komatsu & Feyzullayev (2024), edifice coordinate",2500,"Provisional screening buffer; not a geological boundary"
+Bozdag-Gobu,49.700803,40.430214,"Komatsu & Feyzullayev (2024), edifice coordinate",2500,"Provisional screening buffer; not a geological boundary"
