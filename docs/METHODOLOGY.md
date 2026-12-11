@@ -1,7 +1,7 @@
 # Methodology and interpretation
 
 ## Study area and acquisitions
-The study area is an approximate 0.05° × 0.05° AOI centred near Goturdag, Azerbaijan (WGS84 bounds: 49.335–49.385°E, 39.945–39.995°N). The pipeline uses two Sentinel-2 L2A S2B acquisitions selected for full geometric AOI overlap:
+The study area is an approximate 0.05° × 0.05° AOI centred near Goturdag, Azerbaijan (WGS84 bounds: 49.3346–49.3846°E, 39.9543–40.0043°N). The pipeline uses two Sentinel-2 L2A S2B acquisitions selected for full geometric AOI overlap:
 - 2024-08-02: S2B, tile 39TUE, processing baseline scene ID recorded in `results/scene_inventory_v2.csv`.
 - 2025-08-27: S2B, tile 39TUE, processing baseline scene ID recorded in `results/scene_inventory_v2.csv`.
 
