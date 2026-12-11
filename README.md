@@ -36,3 +36,7 @@ Both Sentinel-2 L2A scenes use Processing Baseline 05.11. BOA surface
 reflectance is calculated as `(DN - 1000) / 10000`. Zero-valued pixels
 are treated as NoData before analysis. This correction is applied to
 reflectance bands; SCL remains categorical data.
+
+## Research manuscript
+
+A working research manuscript and submission-readiness checklist are available in [`paper/`](paper/). The draft reports the current exploratory results and explicitly distinguishes spectral-similarity clusters from validated mudflow observations. It is not yet a peer-reviewed or submission-ready paper; see [`paper/FINALIZATION_CHECKLIST.md`](paper/FINALIZATION_CHECKLIST.md) for remaining validation and editorial tasks.
