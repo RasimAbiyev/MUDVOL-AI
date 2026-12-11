@@ -1,57 +1,26 @@
-MUDVOL-AI
-=========
+# MUDVOL-AI v2.0
 
-Satellite-Based Mud Volcano Change Analysis
+Exploratory Sentinel-2 L2A spectral-change analysis for the Goturdag mud-volcano area, Azerbaijan.
 
-Study Area: Goturdag, Azerbaijan
-Satellite: Sentinel-2 L2A
-Observation Dates:
-- 2024-08-05
-- 2025-08-30
+## Run locally
+```powershell
+python -m pip install -r requirements.txt
+python run_analysis.py
+python -m streamlit run app.py
+```
 
-FEATURES
---------
-- Sentinel-2 raster processing
-- Spectral change analysis
-- K-Means unsupervised clustering
-- Geospatial analysis
-- Anomaly visualization
-- GeoTIFF export
-- CSV export
-- PDF research report
-- Streamlit dashboard
+## Inputs
+Put GeoTIFF bands in `data/raw/`. Filenames must include the acquisition date and band token:
+- 2024: `20240805` and 2025: `20250830`
+- Required: B02, B03, B04
+- Optional: B08, B11, SCL
 
-TECHNOLOGIES
-------------
-Python
-Rasterio
-NumPy
-Pandas
-Scikit-learn
-Matplotlib
-SciPy
-Streamlit
-ReportLab
+The pipeline aligns all inputs to the 2024 B02 grid. Reflectance bands are resampled bilinearly; SCL is nearest-neighbour. SCL classes 4, 5 and 6 are retained when SCL is available. NDVI and NDWI require B08; NDMI and BSI require B08 and B11.
 
-INSTALLATION
-------------
-pip install -r requirements.txt
+## Outputs
+GeoTIFF masks and clusters, PNG maps, CSV data-quality/cluster/geospatial/index tables, and JSON run metadata are written to `outputs/`.
 
-RUN
----
-streamlit run app.py
+## Scientific limits
+K-Means groups are spectral similarity clusters, not verified mudflow labels. The valid common footprint is not mudflow area. The committed 2025 scene previously had only 0.62% valid coverage, making comparison weak. SCL masking is conditional on SCL files being provided. Seasonal, atmospheric, illumination and moisture differences can affect reflectance. No displacement is measured. Independent geological/field validation and adequate cloud-free scenes are necessary before geological conclusions.
 
-SCIENTIFIC LIMITATIONS
----------------------
-The current analysis uses visible bands B02, B03 and B04.
-
-The 2025 image has limited valid pixel coverage (0.62%).
-K-Means clusters represent spectral similarity, not confirmed
-mudflow events.
-
-Additional spectral bands, cloud masking, independent
-validation and geological ground truth are required.
-
-PROJECT STATUS
---------------
-Research Prototype v1.0
+This is a research prototype, not a hazard-warning system.
