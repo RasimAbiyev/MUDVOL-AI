@@ -1,4 +1,4 @@
-"""MUDVOL-AI v2.0 unified analysis pipeline.
+"""MUDVOL-AI v2.1 unified analysis pipeline.
 
 Reads date-stamped Sentinel-2 GeoTIFF bands from data/raw, applies available
 raster validity masks and optional SCL cloud/shadow masking, computes spectral
@@ -27,7 +27,7 @@ ROOT = Path(__file__).resolve().parent
 RAW = ROOT / "data" / "raw"
 OUT = ROOT / "outputs"
 OUT.mkdir(parents=True, exist_ok=True)
-DATES = {"2024": "20240805", "2025": "20250830"}
+DATES = {"2024": "20240802", "2025": "20250827"}
 REQUIRED = ("B02", "B03", "B04")
 OPTIONAL = ("B08", "B11", "SCL")
 CLEAR_SCL = (4, 5, 6)  # vegetation, bare soil, water; excludes cloud/shadow classes
@@ -237,7 +237,7 @@ def main():
     # Cluster map and true-colour previews with a shared percentile stretch.
     fig, ax = plt.subplots(figsize=(10, 8))
     image = ax.imshow(np.where(cluster_map > 0, cluster_map, np.nan), cmap="viridis", vmin=1, vmax=k)
-    ax.set_title("MUDVOL-AI v2.0 | Exploratory Spectral Clusters")
+    ax.set_title("MUDVOL-AI v2.1 | Exploratory Spectral Clusters")
     ax.set_axis_off()
     fig.colorbar(image, ax=ax, label="Spectral cluster")
     fig.tight_layout()
@@ -258,9 +258,9 @@ def main():
     plt.close(fig)
 
     meta = {
-        "project": "MUDVOL-AI", "version": "2.0",
+        "project": "MUDVOL-AI", "version": "2.1",
         "study_area": "Goturdag, Azerbaijan",
-        "dates": {"2024": DATES["2024"], "2025": DATES["2025"]},
+        "dates": {"2024": "2024-08-02", "2025": "2025-08-27"},
         "crs": str(crs), "shape": list(shape), "pixel_area_square_metres": pixel_area,
         "common_valid_pixels": n, "clustered_pixels": int(len(X)),
         "feature_names": feature_names, "available_indices": common_indices,
