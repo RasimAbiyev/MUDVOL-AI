@@ -1,4 +1,4 @@
-# MUDVOL-AI v2.1
+# MUDVOL-AI v2.2
 
 Exploratory Sentinel-2 L2A spectral-change analysis for the Goturdag mud-volcano area, Azerbaijan.
 
@@ -7,8 +7,9 @@ Exploratory Sentinel-2 L2A spectral-change analysis for the Goturdag mud-volcano
 git pull origin main
 python -m pip install -r requirements.txt
 python download_sentinel2.py
-python run_analysis.py
-python -m unittest -v
+python -m mudvol run          # or: python run_analysis.py
+python -m mudvol audit        # consistency checks on outputs/
+python -m unittest discover -s tests -t . -v
 python -m streamlit run app.py
 ```
 
@@ -40,3 +41,10 @@ reflectance bands; SCL remains categorical data.
 ## Research manuscript
 
 A working research manuscript and submission-readiness checklist are available in [`paper/`](paper/). The draft reports the current exploratory results and explicitly distinguishes spectral-similarity clusters from validated mudflow observations. It is not yet a peer-reviewed or submission-ready paper; see [`paper/FINALIZATION_CHECKLIST.md`](paper/FINALIZATION_CHECKLIST.md) for remaining validation and editorial tasks.
+
+## Repository layout
+
+- `mudvol/` — pipeline package (`radiometry`, `raster_io`, `pipeline`, `audit`, `cli`).
+- `tests/` — radiometry/index unit tests and a synthetic-GeoTIFF end-to-end test.
+- `app.py` — Streamlit dashboard; `download_sentinel2.py` — scene retrieval.
+- `legacy/` — superseded scripts kept for provenance (see `legacy/README.md`).

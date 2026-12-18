@@ -1,7 +1,7 @@
 import unittest
 import numpy as np
 
-from run_analysis import reflectance, safe_ratio
+from mudvol.radiometry import reflectance, safe_ratio
 
 
 class TestRadiometricCorrection(unittest.TestCase):

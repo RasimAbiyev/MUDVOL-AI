@@ -14,3 +14,5 @@ data/raw/
 outputs_corrected/
 *.aux.xml
 MUDVOL_AI_FINAL_REVIEW.zip
+outputs_multisite/
+*.zip
